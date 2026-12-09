@@ -69,12 +69,14 @@
 									"partitionOption": "None"
 								},
 								"sink": {
-									"type": "ParquetSink",
+									"type": "DelimitedTextSink",
 									"storeSettings": {
 										"type": "AzureBlobFSWriteSettings"
 									},
 									"formatSettings": {
-										"type": "ParquetWriteSettings"
+										"type": "DelimitedTextWriteSettings",
+										"quoteAllText": true,
+										"fileExtension": ".txt"
 									}
 								},
 								"enableStaging": false,
@@ -95,16 +97,8 @@
 							],
 							"outputs": [
 								{
-									"referenceName": "ds_sink_Parquet1",
-									"type": "DatasetReference",
-									"parameters": {
-										"Bronze_layer": "bronzelayer",
-										"source_system": "onpremdata",
-										"filename": {
-											"value": "@concat(item().table_name, '_', formatDateTime(utcNow(), 'yyyyMMdd_HHmmss'), '.parquet')",
-											"type": "Expression"
-										}
-									}
+									"referenceName": "ds_sink_DelimitedText",
+									"type": "DatasetReference"
 								}
 							]
 						}
