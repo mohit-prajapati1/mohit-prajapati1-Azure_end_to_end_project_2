@@ -1,0 +1,16 @@
+{
+	"name": "adf-e2e-uber",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "eastus",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "d2bba6fb-8b9b-4a10-bc1f-975fc17d552d",
+		"tenantId": "ab71a751-db2b-462b-a73c-282cfaa26ade"
+	}
+}
