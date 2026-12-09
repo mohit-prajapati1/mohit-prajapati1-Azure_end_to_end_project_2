@@ -98,8 +98,8 @@
 									"referenceName": "ds_sink_Parquet1",
 									"type": "DatasetReference",
 									"parameters": {
-										"Bronze_layer": "Bronze_layer",
-										"source_system": "on_prem",
+										"Bronze_layer": "Bronzelayer",
+										"source_system": "onpremdata",
 										"filename": {
 											"value": "@concat(item().table_name, '_', formatDateTime(utcNow(), 'yyyyMMdd_HHmmss'), '.parquet')",
 											"type": "Expression"
