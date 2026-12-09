@@ -12,6 +12,9 @@
 			"Source_system": {
 				"type": "string"
 			},
+			"folder": {
+				"type": "string"
+			},
 			"file_name": {
 				"type": "string"
 			}
