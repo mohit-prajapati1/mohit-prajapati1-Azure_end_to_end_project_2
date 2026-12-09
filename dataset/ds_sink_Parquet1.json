@@ -1,0 +1,32 @@
+{
+	"name": "ds_sink_Parquet1",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_AzureDataLakeStorage1",
+			"type": "LinkedServiceReference"
+		},
+		"parameters": {
+			"Bronze_layer": {
+				"type": "string"
+			},
+			"source_system": {
+				"type": "string"
+			},
+			"filename": {
+				"type": "string"
+			}
+		},
+		"annotations": [],
+		"type": "Parquet",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"fileName": "@dataset().filename",
+				"folderPath": "@dataset().source_system",
+				"fileSystem": "@dataset().Bronze_layer"
+			},
+			"compressionCodec": "snappy"
+		},
+		"schema": []
+	}
+}
