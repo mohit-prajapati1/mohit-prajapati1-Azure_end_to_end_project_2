@@ -100,12 +100,12 @@
 									"referenceName": "ds_sink_DelimitedText",
 									"type": "DatasetReference",
 									"parameters": {
-										"Bronze_layer": "bronzelayer",
-										"Source_system": "onpremdata",
-										"file_name": {
-											"value": "@concat(item().table_name, '_', formatDateTime(utcNow(), 'yyyyMMdd_HHmmss'))",
+										"Bronze_layer": "bronze-layer",
+										"folder": {
+											"value": "@item().table_name",
 											"type": "Expression"
-										}
+										},
+										"file_name": "@concat(item().table_name, '_', formatDateTime(utcNow(), 'yyyyMMdd_HHmmss'))"
 									}
 								}
 							]
