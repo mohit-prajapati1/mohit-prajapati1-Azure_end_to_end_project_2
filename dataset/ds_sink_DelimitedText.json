@@ -9,9 +9,6 @@
 			"Bronze_layer": {
 				"type": "string"
 			},
-			"Source_system": {
-				"type": "string"
-			},
 			"folder": {
 				"type": "string"
 			},
@@ -29,7 +26,7 @@
 					"type": "Expression"
 				},
 				"folderPath": {
-					"value": "@dataset().Source_system",
+					"value": "@dataset().folder",
 					"type": "Expression"
 				},
 				"fileSystem": {
