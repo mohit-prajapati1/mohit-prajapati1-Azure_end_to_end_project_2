@@ -103,7 +103,7 @@
 										"Bronze_layer": "bronzelayer",
 										"Source_system": "onpremdata",
 										"file_name": {
-											"value": "@concat(item().table_name, '_', formatDateTime(utcNow(), 'yyyyMMdd_HHmmss'), '.parquet')",
+											"value": "@concat(item().table_name, '_', formatDateTime(utcNow(), 'yyyyMMdd_HHmmss'))",
 											"type": "Expression"
 										}
 									}
