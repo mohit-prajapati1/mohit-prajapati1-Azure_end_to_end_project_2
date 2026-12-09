@@ -1,0 +1,10 @@
+{
+	"name": "kv_AzureKeyVault1",
+	"properties": {
+		"annotations": [],
+		"type": "AzureKeyVault",
+		"typeProperties": {
+			"baseUrl": "https://kve2e.vault.azure.net/"
+		}
+	}
+}
