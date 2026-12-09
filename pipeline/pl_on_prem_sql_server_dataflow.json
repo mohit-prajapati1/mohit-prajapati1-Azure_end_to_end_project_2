@@ -98,7 +98,15 @@
 							"outputs": [
 								{
 									"referenceName": "ds_sink_DelimitedText",
-									"type": "DatasetReference"
+									"type": "DatasetReference",
+									"parameters": {
+										"Bronze_layer": "bronzelayer",
+										"Source_system": "onpremdata",
+										"file_name": {
+											"value": "@concat(item().table_name, '_', formatDateTime(utcNow(), 'yyyyMMdd_HHmmss'), '.parquet')",
+											"type": "Expression"
+										}
+									}
 								}
 							]
 						}
