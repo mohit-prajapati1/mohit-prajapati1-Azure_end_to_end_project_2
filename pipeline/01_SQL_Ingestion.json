@@ -147,7 +147,7 @@
 								"source": {
 									"type": "SqlServerSource",
 									"sqlReaderQuery": {
-										"value": "@concat(\n    'SELECT MAX([updated_at]) AS new_watermark FROM [',\n    item().p_schema_name,\n    '].[',\n    item().p_table_name,\n    ']'\n)",
+										"value": "@concat(\n    'SELECT MAX([updated_at]) AS new_watermark FROM [',\n    item().schema_name,\n    '].[',\n    item().table_name,\n    ']'\n)",
 										"type": "Expression"
 									},
 									"queryTimeout": "02:00:00",
