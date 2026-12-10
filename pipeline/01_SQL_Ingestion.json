@@ -1,6 +1,168 @@
 {
 	"name": "01_SQL_Ingestion",
 	"properties": {
+		"activities": [
+			{
+				"name": "Lookup_SQL_Metadata",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 2,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "SqlServerSource",
+						"sqlReaderQuery": "SELECT *\nFROM dbo.pipeline_control\nwhere is_active = 1",
+						"queryTimeout": "02:00:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "DS_SQL_CONTROL",
+						"type": "DatasetReference"
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "ForEach_SQL_Table",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Lookup_SQL_Metadata",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Lookup_SQL_Metadata').output.value",
+						"type": "Expression"
+					},
+					"batchCount": 5,
+					"activities": [
+						{
+							"name": "Copy_SQL_To_ADLS",
+							"type": "Copy",
+							"dependsOn": [
+								{
+									"activity": "Lookup_New_Watermark",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "SqlServerSource",
+									"sqlReaderQuery": {
+										"value": "@if(\n    equals(item().load_type, 'FULL'),\n\n    concat(\n        'SELECT * FROM ',\n        item().schema_name, '.', item().table_name\n    ),\n\n    concat(\n        'SELECT * FROM ',\n        item().schema_name, '.', item().table_name,\n        ' WHERE ', item().watermark_column,\n        ' > ''', item().last_watermark_value,\n        ''' AND ', item().watermark_column,\n        ' <= ''', activity('Lookup_New_Watermark').output.firstRow.new_watermark,\n        ''''\n    )\n)",
+										"type": "Expression"
+									},
+									"queryTimeout": "02:00:00",
+									"partitionOption": "None"
+								},
+								"sink": {
+									"type": "DelimitedTextSink",
+									"storeSettings": {
+										"type": "AzureBlobFSWriteSettings"
+									},
+									"formatSettings": {
+										"type": "DelimitedTextWriteSettings",
+										"quoteAllText": true,
+										"fileExtension": ".txt"
+									}
+								},
+								"enableStaging": false,
+								"translator": {
+									"type": "TabularTranslator",
+									"typeConversion": true,
+									"typeConversionSettings": {
+										"allowDataTruncation": true,
+										"treatBooleanAsNumber": false
+									}
+								}
+							},
+							"inputs": [
+								{
+									"referenceName": "DS_SQL_DYNAMIC",
+									"type": "DatasetReference",
+									"parameters": {
+										"p_schema_name": {
+											"value": "@item().p_schema_name",
+											"type": "Expression"
+										},
+										"p_table_name": {
+											"value": "@item().p_table_name",
+											"type": "Expression"
+										}
+									}
+								}
+							],
+							"outputs": [
+								{
+									"referenceName": "DS_ADLS_DYNAMIC",
+									"type": "DatasetReference",
+									"parameters": {
+										"p_container": "bronze-layer",
+										"p_directory": {
+											"value": "@concat(\n    'sql/',\n    item().source_table,\n    '/',\n    toLower(item().load_type),\n    '/year=',\n    formatDateTime(pipeline().TriggerTime,'yyyy'),\n    '/month=',\n    formatDateTime(pipeline().TriggerTime,'MM'),\n    '/day=',\n    formatDateTime(pipeline().TriggerTime,'dd'),\n    '/run_id=',\n    pipeline().RunId\n)",
+											"type": "Expression"
+										},
+										"p_file_name": {
+											"value": "@concat(item().source_table,'.csv')",
+											"type": "Expression"
+										}
+									}
+								}
+							]
+						},
+						{
+							"name": "Lookup_New_Watermark",
+							"type": "Lookup",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 2,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "SqlServerSource",
+									"sqlReaderQuery": {
+										"value": "@concat(\n    'SELECT MAX([updated_at]) AS new_watermark FROM [',\n    item().p_schema_name,\n    '].[',\n    item().p_table_name,\n    ']'\n)",
+										"type": "Expression"
+									},
+									"queryTimeout": "02:00:00",
+									"partitionOption": "None"
+								},
+								"dataset": {
+									"referenceName": "DS_SQL_CONTROL",
+									"type": "DatasetReference"
+								}
+							}
+						}
+					]
+				}
+			}
+		],
 		"annotations": []
 	}
 }
