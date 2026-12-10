@@ -103,11 +103,11 @@
 									"type": "DatasetReference",
 									"parameters": {
 										"p_schema_name": {
-											"value": "@item().p_schema_name",
+											"value": "@item().schema_name",
 											"type": "Expression"
 										},
 										"p_table_name": {
-											"value": "@item().p_table_name",
+											"value": "@item().table_name",
 											"type": "Expression"
 										}
 									}
