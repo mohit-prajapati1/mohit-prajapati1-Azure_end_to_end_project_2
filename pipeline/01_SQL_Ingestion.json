@@ -45,7 +45,8 @@
 						"value": "@activity('Lookup_SQL_Metadata').output.value",
 						"type": "Expression"
 					},
-					"batchCount": 5,
+					"isSequential": false,
+					"batchCount": 2,
 					"activities": [
 						{
 							"name": "Copy_SQL_To_ADLS",
@@ -120,11 +121,11 @@
 									"parameters": {
 										"p_container": "bronze-layer",
 										"p_directory": {
-											"value": "@concat(\n    'sql/',\n    item().source_table,\n    '/',\n    toLower(item().load_type),\n    '/year=',\n    formatDateTime(pipeline().TriggerTime,'yyyy'),\n    '/month=',\n    formatDateTime(pipeline().TriggerTime,'MM'),\n    '/day=',\n    formatDateTime(pipeline().TriggerTime,'dd'),\n    '/run_id=',\n    pipeline().RunId\n)",
+											"value": "@concat(\n    'sql/',\n    item().table_name,\n    '/',\n    toLower(item().load_type),\n    '/year=',\n    formatDateTime(pipeline().TriggerTime,'yyyy'),\n    '/month=',\n    formatDateTime(pipeline().TriggerTime,'MM'),\n    '/day=',\n    formatDateTime(pipeline().TriggerTime,'dd'),\n    '/run_id=',\n    pipeline().RunId\n)",
 											"type": "Expression"
 										},
 										"p_file_name": {
-											"value": "@concat(item().source_table,'.csv')",
+											"value": "@concat(item().table_name,'.csv')",
 											"type": "Expression"
 										}
 									}
