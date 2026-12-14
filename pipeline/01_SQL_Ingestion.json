@@ -46,7 +46,7 @@
 						"type": "Expression"
 					},
 					"isSequential": false,
-					"batchCount": 2,
+					"batchCount": 10,
 					"activities": [
 						{
 							"name": "Copy_SQL_To_ADLS",
@@ -288,7 +288,7 @@
 							],
 							"userProperties": [],
 							"typeProperties": {
-								"message": "DATA_VALIDATION_FAILED",
+								"message": "Fail_Data_Validation",
 								"errorCode": {
 									"value": "@concat(\n    'Data validation failed for table: ',\n    item().table_name,\n    '. Rows read: ',\n    string(activity('Copy_SQL_To_ADLS').output.rowsRead),\n    '. Rows copied: ',\n    string(activity('Copy_SQL_To_ADLS').output.rowsCopied)\n)",
 									"type": "Expression"
