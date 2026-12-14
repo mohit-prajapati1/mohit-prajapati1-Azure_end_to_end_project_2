@@ -240,7 +240,7 @@
 							}
 						},
 						{
-							"name": "SP_Failure_Execution",
+							"name": "SP_Failure_Copy",
 							"type": "SqlServerStoredProcedure",
 							"dependsOn": [
 								{
@@ -276,21 +276,21 @@
 							}
 						},
 						{
-							"name": "Fail_Data_Validation",
+							"name": "Fail_Copy_Execution",
 							"type": "Fail",
 							"dependsOn": [
 								{
-									"activity": "SP_Failure_Execution",
+									"activity": "SP_Failure_Copy",
 									"dependencyConditions": [
-										"Succeeded"
+										"Completed"
 									]
 								}
 							],
 							"userProperties": [],
 							"typeProperties": {
-								"message": "Fail_Data_Validation",
+								"message": "@concat('Copy activity failed for table: ', item().table_name)",
 								"errorCode": {
-									"value": "@concat(\n    'Data validation failed for table: ',\n    item().table_name,\n    '. Rows read: ',\n    string(activity('Copy_SQL_To_ADLS').output.rowsRead),\n    '. Rows copied: ',\n    string(activity('Copy_SQL_To_ADLS').output.rowsCopied)\n)",
+									"value": "COPY_ACTIVITY_FAILED",
 									"type": "Expression"
 								}
 							}
