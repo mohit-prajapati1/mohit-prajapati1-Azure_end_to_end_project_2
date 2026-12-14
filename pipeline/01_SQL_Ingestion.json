@@ -39,7 +39,12 @@
 						]
 					}
 				],
-				"userProperties": [],
+				"userProperties": [
+					{
+						"name": "PL_SQL_TO_ADLS",
+						"value": "1"
+					}
+				],
 				"typeProperties": {
 					"items": {
 						"value": "@activity('Lookup_SQL_Metadata').output.value",
