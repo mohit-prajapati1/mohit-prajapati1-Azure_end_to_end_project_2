@@ -135,7 +135,14 @@
 						{
 							"name": "Lookup_New_Watermark",
 							"type": "Lookup",
-							"dependsOn": [],
+							"dependsOn": [
+								{
+									"activity": "SP_Start_Execution",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
 							"policy": {
 								"timeout": "0.12:00:00",
 								"retry": 2,
@@ -158,6 +165,35 @@
 									"referenceName": "DS_SQL_CONTROL",
 									"type": "DatasetReference"
 								}
+							}
+						},
+						{
+							"name": "SP_Start_Execution",
+							"type": "SqlServerStoredProcedure",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"storedProcedureName": "[dbo].[usp_ingestion_start]",
+								"storedProcedureParameters": {
+									"control_id": {
+										"value": {
+											"value": "@item().control_id",
+											"type": "Expression"
+										},
+										"type": "Int32"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "ls_SqlServer1",
+								"type": "LinkedServiceReference"
 							}
 						}
 					]
