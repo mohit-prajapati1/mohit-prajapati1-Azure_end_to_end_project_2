@@ -197,49 +197,6 @@
 							}
 						},
 						{
-							"name": "SP_Success_Execution",
-							"type": "SqlServerStoredProcedure",
-							"dependsOn": [
-								{
-									"activity": "Copy_SQL_To_ADLS",
-									"dependencyConditions": [
-										"Succeeded"
-									]
-								}
-							],
-							"policy": {
-								"timeout": "0.12:00:00",
-								"retry": 0,
-								"retryIntervalInSeconds": 30,
-								"secureOutput": false,
-								"secureInput": false
-							},
-							"userProperties": [],
-							"typeProperties": {
-								"storedProcedureName": "[dbo].[usp_ingestion_success]",
-								"storedProcedureParameters": {
-									"control_id": {
-										"value": {
-											"value": "@item().control_id",
-											"type": "Expression"
-										},
-										"type": "Int32"
-									},
-									"new_watermark": {
-										"value": {
-											"value": "@activity('Lookup_New_Watermark').output.firstRow.new_watermark",
-											"type": "Expression"
-										},
-										"type": "DateTime"
-									}
-								}
-							},
-							"linkedServiceName": {
-								"referenceName": "ls_SqlServer1",
-								"type": "LinkedServiceReference"
-							}
-						},
-						{
 							"name": "SP_Failure_Copy",
 							"type": "SqlServerStoredProcedure",
 							"dependsOn": [
@@ -293,6 +250,171 @@
 									"value": "COPY_ACTIVITY_FAILED",
 									"type": "Expression"
 								}
+							}
+						},
+						{
+							"name": "SP_Failure_Lookup",
+							"type": "SqlServerStoredProcedure",
+							"dependsOn": [
+								{
+									"activity": "Lookup_New_Watermark",
+									"dependencyConditions": [
+										"Failed"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"storedProcedureName": "[dbo].[usp_ingestion_failure]",
+								"storedProcedureParameters": {
+									"control_id": {
+										"value": {
+											"value": "@item().control_id",
+											"type": "Expression"
+										},
+										"type": "Int32"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "ls_SqlServer1",
+								"type": "LinkedServiceReference"
+							}
+						},
+						{
+							"name": "Fail_Lookup_Execution",
+							"type": "Fail",
+							"dependsOn": [
+								{
+									"activity": "SP_Failure_Lookup",
+									"dependencyConditions": [
+										"Completed"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"message": {
+									"value": "@concat('Watermark lookup failed for table: ', item().table_name)",
+									"type": "Expression"
+								},
+								"errorCode": {
+									"value": "LOOKUP_ACTIVITY_FAILED",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "If_Validate_Copy",
+							"description": "Validate source rows read against destination rows copied before updating the control table watermark.",
+							"type": "IfCondition",
+							"dependsOn": [
+								{
+									"activity": "Copy_SQL_To_ADLS",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"expression": {
+									"value": "@equals(\n    activity('Copy_SQL_To_ADLS').output.rowsRead,\n    activity('Copy_SQL_To_ADLS').output.rowsCopied\n)",
+									"type": "Expression"
+								},
+								"ifFalseActivities": [
+									{
+										"name": "Fail_Data_Validation",
+										"description": "Explicitly fail the ingestion execution when Copy row count validation fails.",
+										"type": "Fail",
+										"dependsOn": [],
+										"userProperties": [],
+										"typeProperties": {
+											"message": "DATA_VALIDATION_FAILED",
+											"errorCode": "@concat(     'Data validation failed for table: ',     item().table_name,     ' | Rows read: ',     string(activity('Copy_SQL_To_ADLS').output.rowsRead),     ' | Rows copied: ',     string(activity('Copy_SQL_To_ADLS').output.rowsCopied) )"
+										}
+									}
+								],
+								"ifTrueActivities": [
+									{
+										"name": "SP_Success_Execution",
+										"description": "Update the control table execution status and watermark after successful Copy data validation.",
+										"type": "SqlServerStoredProcedure",
+										"dependsOn": [],
+										"policy": {
+											"timeout": "0.12:00:00",
+											"retry": 0,
+											"retryIntervalInSeconds": 30,
+											"secureOutput": false,
+											"secureInput": false
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"storedProcedureName": "[dbo].[usp_ingestion_success]",
+											"storedProcedureParameters": {
+												"control_id": {
+													"value": {
+														"value": "@item().control_id",
+														"type": "Expression"
+													},
+													"type": "Int32"
+												},
+												"new_watermark": {
+													"value": {
+														"value": "@activity('Lookup_New_Watermark').output.firstRow.new_watermark",
+														"type": "Expression"
+													},
+													"type": "DateTime"
+												}
+											}
+										},
+										"linkedServiceName": {
+											"referenceName": "ls_SqlServer1",
+											"type": "LinkedServiceReference"
+										}
+									}
+								]
+							}
+						},
+						{
+							"name": "SP_Failure_If_Condition",
+							"description": "Record ingestion failure when copy validation, condition evaluation, or success status update fails, while preserving the existing watermark.",
+							"type": "SqlServerStoredProcedure",
+							"dependsOn": [
+								{
+									"activity": "If_Validate_Copy",
+									"dependencyConditions": [
+										"Failed"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"storedProcedureName": "[dbo].[usp_ingestion_failure]",
+								"storedProcedureParameters": {
+									"control_id": {
+										"value": "@item().control_id",
+										"type": "Int32"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "ls_SqlServer1",
+								"type": "LinkedServiceReference"
 							}
 						}
 					]
