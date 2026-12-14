@@ -416,6 +416,24 @@
 								"referenceName": "ls_SqlServer1",
 								"type": "LinkedServiceReference"
 							}
+						},
+						{
+							"name": "Fail_If_Condition_Execution",
+							"description": "Explicitly fail the ingestion execution when copy validation or success status processing fails.",
+							"type": "Fail",
+							"dependsOn": [
+								{
+									"activity": "SP_Failure_If_Condition",
+									"dependencyConditions": [
+										"Completed"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"message": "IF_CONDITION_EXECUTION_FAILED",
+								"errorCode": "@concat(     'Validation or success processing failed for table: ',     item().table_name,     ' | Error: ',     activity('If_Validate_Copy').error.message )"
+							}
 						}
 					]
 				}
