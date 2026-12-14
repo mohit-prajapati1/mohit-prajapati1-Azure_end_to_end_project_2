@@ -195,6 +195,105 @@
 								"referenceName": "ls_SqlServer1",
 								"type": "LinkedServiceReference"
 							}
+						},
+						{
+							"name": "SP_Success_Execution",
+							"type": "SqlServerStoredProcedure",
+							"dependsOn": [
+								{
+									"activity": "Copy_SQL_To_ADLS",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"storedProcedureName": "[dbo].[usp_ingestion_success]",
+								"storedProcedureParameters": {
+									"control_id": {
+										"value": {
+											"value": "@item().control_id",
+											"type": "Expression"
+										},
+										"type": "Int32"
+									},
+									"new_watermark": {
+										"value": {
+											"value": "@activity('Lookup_New_Watermark').output.firstRow.new_watermark",
+											"type": "Expression"
+										},
+										"type": "DateTime"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "ls_SqlServer1",
+								"type": "LinkedServiceReference"
+							}
+						},
+						{
+							"name": "SP_Failure_Execution",
+							"type": "SqlServerStoredProcedure",
+							"dependsOn": [
+								{
+									"activity": "Copy_SQL_To_ADLS",
+									"dependencyConditions": [
+										"Failed"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"storedProcedureName": "[dbo].[usp_ingestion_failure]",
+								"storedProcedureParameters": {
+									"control_id": {
+										"value": {
+											"value": "@item().control_id",
+											"type": "Expression"
+										},
+										"type": "Int32"
+									}
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "ls_SqlServer1",
+								"type": "LinkedServiceReference"
+							}
+						},
+						{
+							"name": "Fail_Data_Validation",
+							"type": "Fail",
+							"dependsOn": [
+								{
+									"activity": "SP_Failure_Execution",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"message": "DATA_VALIDATION_FAILED",
+								"errorCode": {
+									"value": "@concat(\n    'Data validation failed for table: ',\n    item().table_name,\n    '. Rows read: ',\n    string(activity('Copy_SQL_To_ADLS').output.rowsRead),\n    '. Rows copied: ',\n    string(activity('Copy_SQL_To_ADLS').output.rowsCopied)\n)",
+									"type": "Expression"
+								}
+							}
 						}
 					]
 				}
