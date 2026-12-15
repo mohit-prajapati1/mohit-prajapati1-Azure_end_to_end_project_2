@@ -327,7 +327,6 @@ Further evidence, measured performance and test results should be added after ru
 
 **[Mohit Prajapati](https://github.com/mohit-prajapati1)** — Azure Data Engineering Portfolio Project
 
-**Reference inspiration:** [Uber Eats End-to-End Azure Data Engineering Project by srirama9908-lang](https://github.com/srirama9908-lang/Uber-Eats-End-to-End-_Azure-Data-Engineering-Project).
 
 This repository documents Mohit's independently configured ADF assets and roadmap. Reference concepts are credited; environment-specific configuration, notebooks, secrets and implementation code have not been copied.
 
