@@ -1,0 +1,25 @@
+# IDE and machine-specific state
+.vs/
+.vscode/
+.idea/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+
+# Local environment files and private credentials
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+*.key
+local.settings.json
+
+# Python build / virtual environments
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
